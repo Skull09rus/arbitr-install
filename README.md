@@ -3,7 +3,7 @@
 На чистой ВМ с доступом к GitHub по HTTPS и SSH (22) выполните одну команду.
 
 ```bash
-script=$(curl -fsSL https://raw.githubusercontent.com/Skull09rus/arbitr-install/main/install.sh) && sudo bash -c "$script"
+( script=$(curl -fsSL --connect-timeout 8 --max-time 25 https://raw.githubusercontent.com/Skull09rus/arbitr-install/main/install.sh) || script=$(curl -4fsSL --retry 2 --connect-timeout 8 --max-time 25 -H 'Accept: application/vnd.github.raw+json' 'https://api.github.com/repos/Skull09rus/arbitr-install/contents/install.sh?ref=main') || exit 1; [ -n "$script" ] && sudo bash -c "$script")
 ```
 
 Нужны curl, sudo, интерактивный терминал и возможность добавить Deploy Key в закрытый репозиторий.
@@ -13,3 +13,10 @@ script=$(curl -fsSL https://raw.githubusercontent.com/Skull09rus/arbitr-install/
 Выберите релиз, интерфейс, домен, сеть администраторов и хранилище. Установка приложения начинается после подтверждения.
 Отдельные диски автоматически не форматируются. Для каждой ВМ создавайте собственный ключ.
 Полная установка и обновление на чистой ВМ пока не проверены.
+
+Если загрузка с raw.githubusercontent.com недоступна, команда обращается к GitHub API.
+При повторном запуске после прерывания до развёртывания приложения мастер проверит сохранённые параметры и предложит продолжить. Существующая установка или база блокируют создание новой БД.
+
+До установки основных пакетов мастер загружает зависимости APT, проверяет контрольные суммы Node.js и Lego, запускает Node.js, npm, npx и Lego и проверяет установку npm из кэша для выбранного релиза.
+Для этого создаются служебные каталоги и пользователь сборки. При временных ошибках загрузки выполняются повторы. APT дополнительно пробует IPv4.
+Проверенные архивы сохраняются в /opt/arbitr/downloads. Для первичной загрузки нужны доступные источники пакетов Ubuntu, Node.js, GitHub и npm.
