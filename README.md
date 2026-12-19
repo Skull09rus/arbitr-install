@@ -3,7 +3,7 @@
 На чистой ВМ с доступом к GitHub по HTTPS и SSH (22) выполните одну команду.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Skull09rus/arbitr-install/main/install.sh | sudo bash
+script=$(curl -fsSL https://raw.githubusercontent.com/Skull09rus/arbitr-install/main/install.sh) && sudo bash -c "$script"
 ```
 
 Нужны curl, sudo, интерактивный терминал и возможность добавить Deploy Key в закрытый репозиторий.
