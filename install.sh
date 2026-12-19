@@ -4,7 +4,7 @@ export LC_ALL=C.UTF-8
 exec </dev/tty
 [[ $EUID == 0 ]] || { echo 'Запустите через sudo'; exit 1; }
 source /etc/os-release
-[[ $ID == ubuntu && $VERSION_ID == 24.04 ]] || { echo 'Нужна Ubuntu Server 24.04'; exit 1; }
+[[ $ID == ubuntu && ( ${VERSION_ID:-} == 24.04 || ${VERSION_ID:-} == 26.04 ) ]] || { echo 'Нужна Ubuntu Server 24.04 или 26.04'; exit 1; }
 for path in /opt/arbitr /etc/arbitr /etc/nginx /etc/postgresql /etc/systemd/system/arbitr{,-app}.service; do
   if [[ -e $path || -L $path ]]; then echo "Обнаружен $path. Нужна чистая ВМ."; exit 1; fi
 done
